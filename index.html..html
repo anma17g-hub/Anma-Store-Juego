@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anma Store - Juego de Descuentos</title>
+  <style>
+    /* ============================================================
+       TOKENS DE DISEÑO - ESTÉTICA BOUTIQUE ANMA STORE
+       ============================================================ */
+    :root {
+      --bg-cream: #FAF7F2;
+      --bg-cream-dark: #F2ECE3;
+      --surface-white: #FFFFFF;
+      --rose: #C98A84;
+      --rose-dark: #A8645E;
+      --gold: #C8A45D;
+      --gold-soft: rgba(200, 164, 93, 0.14);
+      --charcoal: #2D2726;
+      --charcoal-muted: rgba(45, 39, 38, 0.72);
+      --shadow-card: 0 18px 45px rgba(45, 39, 38, 0.08);
+      --shadow-btn: 0 8px 20px rgba(45, 39, 38, 0.14);
+      --radius-card: 24px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-cream);
+      color: var(--charcoal);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      min-height: 100dvh;
+    }
+
+    /* Contenedor principal responsive (estilo app móvil) */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: min(760px, calc(100dvh - 24px));
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ============================================================
+       REGLA CRÍTICA DE INTERFAZ: SOLO UNA PANTALLA ACTIVA A LA VEZ
+       ============================================================ */
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Tarjeta central boutique */
+    .card {
+      background: var(--surface-white);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(200, 164, 93, 0.22);
+      padding: 24px 20px;
+      width: 100%;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Tipografía editorial */
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(200, 164, 93, 0.35);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .title-serif {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      color: var(--charcoal);
+      letter-spacing: -0.01em;
+    }
+
+    .start-title {
+      font-size: 28px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--charcoal-muted);
+      margin-bottom: 18px;
+      max-width: 340px;
+    }
+
+    /* Guía visual de íconos */
+    .legend-box {
+      width: 100%;
+      background: var(--bg-cream);
+      border: 1px solid var(--bg-cream-dark);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .legend-label {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .legend-label.good { color: var(--charcoal); }
+    .legend-label.vip { color: var(--gold); }
+    .legend-label.bad { color: var(--rose-dark); }
+
+    .legend-icons {
+      font-size: 15px;
+      letter-spacing: 1px;
+      text-align: right;
+    }
+
+    /* Tabla de niveles de descuento */
+    .tiers-box {
+      width: 100%;
+      background: #FCFBF9;
+      border: 1px dashed rgba(200, 164, 93, 0.55);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tiers-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--charcoal-muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(45, 39, 38, 0.06);
+    }
+
+    .tier-row:last-child {
+      border-bottom: none;
+    }
+
+    .tier-pts {
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    .tier-prize {
+      color: var(--charcoal-muted);
+      font-weight: 600;
+    }
+
+    .tier-row.vip .tier-pts,
+    .tier-row.vip .tier-prize {
+      color: var(--rose-dark);
+      font-weight: 700;
+    }
+
+    /* Badge de intentos restantes */
+    .attempts-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--charcoal);
+      background: var(--bg-cream-dark);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    /* Botones grandes y táctiles */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 15px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--charcoal);
+      color: var(--bg-cream);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-primary:hover {
+      background: var(--rose-dark);
+    }
+
+    .btn-rose {
+      background: var(--rose);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(201, 138, 132, 0.32);
+    }
+
+    .btn-rose:hover {
+      background: var(--rose-dark);
+    }
+
+    .btn-pulse {
+      animation: softPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+
+    /* ============================================================
+       PANTALLA DE JUEGO
+       ============================================================ */
+    .game-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      flex: 1;
+      background: var(--surface-white);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(200, 164, 93, 0.22);
+      overflow: hidden;
+      min-height: min(740px, calc(100dvh - 24px));
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--bg-cream);
+      border-bottom: 1px solid var(--bg-cream-dark);
+      align-items: center;
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-white);
+      border-radius: 14px;
+      padding: 6px 8px;
+      border: 1px solid rgba(45, 39, 38, 0.06);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--charcoal-muted);
+      font-weight: 700;
+    }
+
+    .hud-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--charcoal);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .hud-value.speed-badge {
+      font-size: 12.5px;
+      padding-top: 2px;
+      color: var(--charcoal-muted);
+    }
+
+    .hud-value.speed-badge.fast {
+      color: var(--rose-dark);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 440px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F2 100%);
+      touch-action: none;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Aviso animado de aumento de velocidad */
+    .speed-banner {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translate(-50%, -10px) scale(0.9);
+      background: rgba(168, 100, 94, 0.94);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 24px rgba(168, 100, 94, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .speed-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .game-tip {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--charcoal-muted);
+      padding: 8px 12px;
+      background: var(--bg-cream);
+      border-top: 1px solid var(--bg-cream-dark);
+    }
+
+    /* ============================================================
+       PANTALLA DE RESULTADO FINAL
+       ============================================================ */
+    .result-emoji {
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .result-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--rose-dark);
+      font-weight: 700;
+    }
+
+    .score-big {
+      font-size: 52px;
+      line-height: 1.05;
+      margin: 4px 0;
+      color: var(--charcoal);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .best-score-text {
+      font-size: 13px;
+      color: var(--charcoal-muted);
+      margin-bottom: 16px;
+    }
+
+    .coupon-box {
+      width: 100%;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 100%);
+      border: 2px dashed var(--gold);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .coupon-tag {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .coupon-prize {
+      font-size: 19px;
+      line-height: 1.3;
+      color: var(--charcoal);
+      margin-bottom: 14px;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-cream-dark);
+      border: 1px solid rgba(200, 164, 93, 0.45);
+      border-radius: 14px;
+      padding: 8px 10px 8px 14px;
+    }
+
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--charcoal);
+    }
+
+    .btn-copy {
+      border: none;
+      background: var(--charcoal);
+      color: var(--bg-cream);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-copy:hover {
+      background: var(--rose-dark);
+    }
+
+    .btn-copy.copied {
+      background: #4E7A5B;
+    }
+
+    .no-prize-box {
+      width: 100%;
+      background: var(--bg-cream);
+      border: 1px solid var(--bg-cream-dark);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--charcoal-muted);
+    }
+
+    .screenshot-box {
+      width: 100%;
+      background: rgba(201, 138, 132, 0.1);
+      border: 1px solid rgba(201, 138, 132, 0.35);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--charcoal);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .attempts-done {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      background: rgba(201, 138, 132, 0.12);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- ============================================================
+         1. PANTALLA DE PORTADA (INICIO)
+         ============================================================ -->
+    <section id="startScreen" class="screen active" aria-label="Portada">
+      <div class="card">
+        <span class="eyebrow">✨ Anma Store • Invitación Exclusiva</span>
+        <h1 class="title-serif start-title">¡Fuiste seleccionada!</h1>
+        <p class="subtitle">
+          Porque has sido una clienta fiel y queremos premiar tu preferencia, te invitamos a jugar para ganar un descuento exclusivo en tu próximo pedido.
+        </p>
+
+        <div class="legend-box">
+          <div class="legend-row">
+            <span class="legend-label good">Atrapa prendas (+1)</span>
+            <span class="legend-icons">👗 👚 👖 👜 🕶️ 👠 💍</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-label vip">Paquete VIP (+3)</span>
+            <span class="legend-icons">📦 ✨</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-label bad">Esquiva (-2)</span>
+            <span class="legend-icons">❌ 💔 💸</span>
+          </div>
+        </div>
+
+        <div class="tiers-box">
+          <div class="tiers-title">Niveles de descuento en 30 segundos</div>
+          <div class="tier-row">
+            <span class="tier-pts">10–19 pts</span>
+            <span class="tier-prize">5% OFF</span>
+          </div>
+          <div class="tier-row">
+            <span class="tier-pts">20–29 pts</span>
+            <span class="tier-prize">10% OFF</span>
+          </div>
+          <div class="tier-row">
+            <span class="tier-pts">30–49 pts</span>
+            <span class="tier-prize">15% OFF</span>
+          </div>
+          <div class="tier-row vip">
+            <span class="tier-pts">50+ pts</span>
+            <span class="tier-prize">✨ 15% OFF + Accesorio sorpresa</span>
+          </div>
+        </div>
+
+        <div id="startAttemptsPill" class="attempts-pill">Intentos restantes: 2 de 2</div>
+
+        <button id="startBtn" type="button" class="btn btn-primary btn-pulse">
+          Jugar ahora
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         2. PANTALLA DE JUEGO (30 SEGUNDOS)
+         ============================================================ -->
+    <section id="gameScreen" class="screen" aria-label="Juego">
+      <div class="game-container">
+        <header class="hud">
+          <div class="hud-item">
+            <span class="hud-label">Puntos</span>
+            <span id="hudScore" class="hud-value">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Tiempo</span>
+            <span id="hudTime" class="hud-value">30s</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Velocidad</span>
+            <span id="hudSpeed" class="hud-value speed-badge">Normal</span>
+          </div>
+        </header>
+
+        <div id="canvasWrap" class="canvas-wrap">
+          <canvas id="gameCanvas"></canvas>
+          <div id="speedBanner" class="speed-banner">¡Más rápido! ⚡</div>
+        </div>
+
+        <div class="game-tip">
+          Desliza el dedo, usa el mouse o las flechas ◀ ▶ para mover la bolsa 🛍️
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. PANTALLA DE RESULTADO FINAL
+         ============================================================ -->
+    <section id="resultScreen" class="screen" aria-label="Resultado Final">
+      <div class="card">
+        <div id="resultEmoji" class="result-emoji">🎉</div>
+        <p class="result-label">Tu Puntaje Final</p>
+        <div id="finalScore" class="title-serif score-big">0</div>
+        <p class="best-score-text">Tu mejor puntaje: <strong id="bestScoreText">0 pts</strong></p>
+
+        <!-- Cupón ganado (se muestra si mejor puntaje >= 10) -->
+        <div id="couponBox" class="coupon-box hidden">
+          <div class="coupon-tag">Cupón Ganado</div>
+          <div id="couponPrize" class="title-serif coupon-prize">5% de descuento</div>
+          <div class="code-bar">
+            <span id="couponCode" class="code-text">ANMA5</span>
+            <button id="copyBtn" type="button" class="btn-copy">Copiar código</button>
+          </div>
+        </div>
+
+        <!-- Sin cupón todavía (0–9 pts) -->
+        <div id="noPrizeBox" class="no-prize-box hidden">
+          Aún no alcanzas los 10 puntos para un cupón. ¡Anímate a intentarlo en tu siguiente oportunidad!
+        </div>
+
+        <!-- Instrucción destacada de captura -->
+        <div id="screenshotBox" class="screenshot-box">
+          📸 Toma una captura de pantalla de este cupón y envíala por <strong>Messenger, Instagram o WhatsApp</strong> para hacerlo válido en tu próximo pedido.
+        </div>
+
+        <!-- Botón para 2do intento -->
+        <button id="retryBtn" type="button" class="btn btn-rose hidden">
+          Jugar segundo intento (1 restante)
+        </button>
+
+        <!-- Mensaje cuando se agotan los 2 intentos -->
+        <div id="attemptsDoneMsg" class="attempts-done hidden">
+          Has utilizado tus 2 intentos ✨
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // ============================================================
+      // ALMACENAMIENTO SEGURO (try/catch para webviews restringidos)
+      // ============================================================
+      const MAX_ATTEMPTS = 2;
+      const GAME_DURATION = 30;
+      const KEY_ATTEMPTS = "anma_store_attempts_used_v2";
+      const KEY_BEST = "anma_store_best_score_v2";
+
+      let attemptsUsed = readNumber(KEY_ATTEMPTS, 0);
+      let bestScore = readNumber(KEY_BEST, 0);
+      if (attemptsUsed > MAX_ATTEMPTS) attemptsUsed = MAX_ATTEMPTS;
+
+      function readNumber(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          const num = parseInt(val, 10);
+          return Number.isFinite(num) && num >= 0 ? num : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function writeNumber(key, value) {
+        try {
+          window.localStorage.setItem(key, String(value));
+        } catch (err) {
+          // Si localStorage está bloqueado, el estado sigue funcionando en memoria
+        }
+      }
+
+      // ============================================================
+      // REFERENCIAS DEL DOM
+      // ============================================================
+      const startScreen = document.getElementById("startScreen");
+      const gameScreen = document.getElementById("gameScreen");
+      const resultScreen = document.getElementById("resultScreen");
+
+      const startAttemptsPill = document.getElementById("startAttemptsPill");
+      const startBtn = document.getElementById("startBtn");
+
+      const hudScore = document.getElementById("hudScore");
+      const hudTime = document.getElementById("hudTime");
+      const hudSpeed = document.getElementById("hudSpeed");
+      const speedBanner = document.getElementById("speedBanner");
+      const canvasWrap = document.getElementById("canvasWrap");
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const resultEmoji = document.getElementById("resultEmoji");
+      const finalScoreEl = document.getElementById("finalScore");
+      const bestScoreText = document.getElementById("bestScoreText");
+      const couponBox = document.getElementById("couponBox");
+      const couponPrize = document.getElementById("couponPrize");
+      const couponCode = document.getElementById("couponCode");
+      const copyBtn = document.getElementById("copyBtn");
+      const noPrizeBox = document.getElementById("noPrizeBox");
+      const screenshotBox = document.getElementById("screenshotBox");
+      const retryBtn = document.getElementById("retryBtn");
+      const attemptsDoneMsg = document.getElementById("attemptsDoneMsg");
+
+      // ============================================================
+      // CATÁLOGO DE ÍCONOS Y PREMIOS
+      // ============================================================
+      const GOOD_ITEMS = ["👗", "👚", "👖", "👜", "🕶️", "👠", "💍"];
+      const VIP_ITEMS = ["📦", "✨"];
+      const BAD_ITEMS = ["❌", "💔", "💸"];
+
+      function getPrizeByScore(points) {
+        if (points >= 50) {
+          return {
+            emoji: "👑",
+            prize: "15% de descuento + Accesorio sorpresa",
+            code: "ANMAVIP"
+          };
+        }
+        if (points >= 30) {
+          return {
+            emoji: "🎉",
+            prize: "15% de descuento",
+            code: "ANMA15"
+          };
+        }
+        if (points >= 20) {
+          return {
+            emoji: "✨",
+            prize: "10% de descuento",
+            code: "ANMA10"
+          };
+        }
+        if (points >= 10) {
+          return {
+            emoji: "💕",
+            prize: "5% de descuento",
+            code: "ANMA5"
+          };
+        }
+        return {
+          emoji: "🛍️",
+          prize: null,
+          code: null
+        };
+      }
+
+      // ============================================================
+      // NAVEGACIÓN ENTRE PANTALLAS (solo una activa a la vez)
+      // ============================================================
+      function showScreen(target) {
+        startScreen.classList.remove("active");
+        gameScreen.classList.remove("active");
+        resultScreen.classList.remove("active");
+        target.classList.add("active");
+      }
+
+      function refreshStartScreen() {
+        const remaining = Math.max(0, MAX_ATTEMPTS - attemptsUsed);
+        startAttemptsPill.textContent = "Intentos restantes: " + remaining + " de " + MAX_ATTEMPTS;
+        startBtn.textContent = remaining === 0 ? "Ver mi mejor premio" : "Jugar ahora";
+      }
+
+      // ============================================================
+      // ESTADO Y FÍSICA DEL JUEGO
+      // ============================================================
+      let width = 360;
+      let height = 520;
+      let isPlaying = false;
+      let score = 0;
+      let lastRoundScore = 0;
+      let timeLeft = GAME_DURATION;
+      let fastModeTriggered = false;
+      let spawnTimer = 0;
+      let lastFrameTime = 0;
+      let rafId = null;
+      let timerId = null;
+      let bannerTimeout = null;
+
+      let fallingItems = [];
+      let floatingTexts = [];
+
+      const player = {
+        x: 180,
+        y: 450,
+        targetX: 180,
+        hitRadius: 34,
+        emoji: "🛍️"
+      };
+
+      const keys = {
+        left: false,
+        right: false
+      };
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        width = Math.max(260, Math.floor(rect.width));
+        height = Math.max(360, Math.floor(rect.height));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        player.y = height - 48;
+        player.x = clamp(player.x, 34, width - 34);
+        player.targetX = clamp(player.targetX, 34, width - 34);
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function startGame() {
+        if (attemptsUsed >= MAX_ATTEMPTS) {
+          showResults(bestScore);
+          return;
+        }
+
+        // Consumir intento
+        attemptsUsed += 1;
+        writeNumber(KEY_ATTEMPTS, attemptsUsed);
+        refreshStartScreen();
+
+        showScreen(gameScreen);
+        // Esperar un tick para que el contenedor tenga dimensiones reales
+        requestAnimationFrame(function () {
+          resizeCanvas();
+
+          isPlaying = true;
+          score = 0;
+          timeLeft = GAME_DURATION;
+          fastModeTriggered = false;
+          spawnTimer = 0.25;
+          fallingItems = [];
+          floatingTexts = [];
+          player.x = width / 2;
+          player.targetX = width / 2;
+
+          hudScore.textContent = "0";
+          hudTime.textContent = GAME_DURATION + "s";
+          hudSpeed.textContent = "Normal";
+          hudSpeed.classList.remove("fast");
+          speedBanner.classList.remove("show");
+
+          clearInterval(timerId);
+          timerId = setInterval(function () {
+            if (!isPlaying) return;
+            timeLeft -= 1;
+            hudTime.textContent = Math.max(0, timeLeft) + "s";
+            if (timeLeft <= 0) {
+              endGame();
+            }
+          }, 1000);
+
+          cancelAnimationFrame(rafId);
+          lastFrameTime = performance.now();
+          rafId = requestAnimationFrame(gameLoop);
+        });
+      }
+
+      function endGame() {
+        isPlaying = false;
+        lastRoundScore = score;
+        if (score > bestScore) {
+          bestScore = score;
+          writeNumber(KEY_BEST, bestScore);
+        }
+
+        clearInterval(timerId);
+        cancelAnimationFrame(rafId);
+        speedBanner.classList.remove("show");
+
+        showResults(lastRoundScore);
+      }
+
+      function showResults(roundScore) {
+        const remaining = Math.max(0, MAX_ATTEMPTS - attemptsUsed);
+        const prizeInfo = getPrizeByScore(bestScore);
+
+        finalScoreEl.textContent = String(roundScore);
+        bestScoreText.textContent = bestScore + " pts";
+        resultEmoji.textContent = prizeInfo.emoji;
+
+        if (prizeInfo.code) {
+          couponPrize.textContent = prizeInfo.prize;
+          couponCode.textContent = prizeInfo.code;
+          copyBtn.textContent = "Copiar código";
+          copyBtn.classList.remove("copied");
+          couponBox.classList.remove("hidden");
+          noPrizeBox.classList.add("hidden");
+          screenshotBox.classList.remove("hidden");
+        } else {
+          couponBox.classList.add("hidden");
+          noPrizeBox.classList.remove("hidden");
+          screenshotBox.classList.add("hidden");
+        }
+
+        if (remaining > 0) {
+          retryBtn.textContent = "Jugar segundo intento (" + remaining + " restante)";
+          retryBtn.classList.remove("hidden");
+          attemptsDoneMsg.classList.add("hidden");
+        } else {
+          retryBtn.classList.add("hidden");
+          attemptsDoneMsg.classList.remove("hidden");
+        }
+
+        showScreen(resultScreen);
+      }
+
+      function spawnItem() {
+        const isFast = score >= 25;
+        const roll = Math.random();
+
+        let type = "good";
+        let emoji = GOOD_ITEMS[Math.floor(Math.random() * GOOD_ITEMS.length)];
+        let points = 1;
+
+        if (roll < 0.14) {
+          type = "vip";
+          emoji = VIP_ITEMS[Math.floor(Math.random() * VIP_ITEMS.length)];
+          points = 3;
+        } else if (roll < 0.34) {
+          type = "bad";
+          emoji = BAD_ITEMS[Math.floor(Math.random() * BAD_ITEMS.length)];
+          points = -2;
+        }
+
+        // Velocidad cómoda (0-24 pts) y notablemente mayor desde 25+ pts
+        const minSpeed = isFast ? 290 : 155;
+        const maxSpeed = isFast ? 410 : 215;
+        const speed = minSpeed + Math.random() * (maxSpeed - minSpeed);
+
+        const margin = 28;
+        const x = margin + Math.random() * Math.max(20, width - margin * 2);
+
+        fallingItems.push({
+          x: x,
+          y: -28,
+          speed: speed,
+          emoji: emoji,
+          type: type,
+          points: points
+        });
+      }
+
+      function addFloatingText(x, y, text, color) {
+        floatingTexts.push({
+          x: x,
+          y: y,
+          text: text,
+          color: color,
+          life: 0.75,
+          maxLife: 0.75
+        });
+      }
+
+      function triggerFastModeBanner() {
+        hudSpeed.textContent = "⚡ ¡Más rápido!";
+        hudSpeed.classList.add("fast");
+        speedBanner.classList.add("show");
+        clearTimeout(bannerTimeout);
+        bannerTimeout = setTimeout(function () {
+          speedBanner.classList.remove("show");
+        }, 1600);
+      }
+
+      function update(dt) {
+        // Movimiento por teclado
+        const keySpeed = 420;
+        if (keys.left) player.targetX -= keySpeed * dt;
+        if (keys.right) player.targetX += keySpeed * dt;
+        player.targetX = clamp(player.targetX, 34, width - 34);
+
+        // Suavizado del movimiento de la bolsa
+        player.x += (player.targetX - player.x) * Math.min(1, dt * 18);
+
+        // Progresión de velocidad al llegar a 25 puntos
+        const isFast = score >= 25;
+        if (isFast && !fastModeTriggered) {
+          fastModeTriggered = true;
+          triggerFastModeBanner();
+        }
+
+        // Frecuencia de caída (más intensa en modo rápido)
+        const spawnInterval = isFast ? 0.30 : 0.50;
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnItem();
+          spawnTimer = spawnInterval;
+        }
+
+        // Actualizar objetos que caen y colisiones
+        for (let i = fallingItems.length - 1; i >= 0; i--) {
+          const item = fallingItems[i];
+          item.y += item.speed * dt;
+
+          const dx = item.x - player.x;
+          const dy = item.y - (player.y - 6);
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < player.hitRadius + 16) {
+            score = Math.max(0, score + item.points);
+            hudScore.textContent = String(score);
+
+            if (item.type === "vip") {
+              addFloatingText(item.x, item.y - 10, "+3 ✨", "#C8A45D");
+            } else if (item.type === "good") {
+              addFloatingText(item.x, item.y - 10, "+1", "#2D2726");
+            } else {
+              addFloatingText(item.x, item.y - 10, "-2", "#A8645E");
+            }
+
+            fallingItems.splice(i, 1);
+            continue;
+          }
+
+          if (item.y > height + 40) {
+            fallingItems.splice(i, 1);
+          }
+        }
+
+        // Actualizar textos flotantes
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 55 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) {
+            floatingTexts.splice(i, 1);
+          }
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Decoración sutil de fondo
+        ctx.save();
+        ctx.fillStyle = "rgba(200, 164, 93, 0.08)";
+        ctx.beginPath();
+        ctx.arc(width * 0.15, height * 0.22, 48, 0, Math.PI * 2);
+        ctx.arc(width * 0.86, height * 0.56, 62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Dibujar objetos cayendo
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "32px Arial, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+        for (let i = 0; i < fallingItems.length; i++) {
+          const item = fallingItems[i];
+          if (item.type === "vip") {
+            ctx.save();
+            ctx.fillStyle = "rgba(200, 164, 93, 0.22)";
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillText(item.emoji, item.x, item.y);
+        }
+
+        // Sombra suave bajo la bolsa
+        ctx.save();
+        ctx.fillStyle = "rgba(45, 39, 38, 0.12)";
+        ctx.beginPath();
+        ctx.ellipse(player.x, player.y + 24, 28, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Dibujar bolsa de compras chic (jugadora)
+        ctx.font = "52px Arial, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+        ctx.fillText(player.emoji, player.x, player.y);
+
+        // Textos flotantes (+1, +3, -2)
+        for (let i = 0; i < floatingTexts.length; i++) {
+          const ft = floatingTexts[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      function gameLoop(now) {
+        if (!isPlaying) return;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        update(dt);
+        render();
+
+        rafId = requestAnimationFrame(gameLoop);
+      }
+
+      // ============================================================
+      // CONTROLES (TOUCH, MOUSE Y TECLADO)
+      // ============================================================
+      function setTargetFromClientX(clientX) {
+        const rect = canvasWrap.getBoundingClientRect();
+        player.targetX = clamp(clientX - rect.left, 34, width - 34);
+      }
+
+      canvasWrap.addEventListener("pointerdown", function (e) {
+        setTargetFromClientX(e.clientX);
+      });
+
+      canvasWrap.addEventListener("pointermove", function (e) {
+        if (isPlaying) {
+          setTargetFromClientX(e.clientX);
+        }
+      });
+
+      canvasWrap.addEventListener("touchstart", function (e) {
+        if (e.touches && e.touches.length > 0) {
+          setTargetFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      canvasWrap.addEventListener("touchmove", function (e) {
+        if (e.touches && e.touches.length > 0) {
+          setTargetFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+      });
+
+      window.addEventListener("resize", function () {
+        if (isPlaying) resizeCanvas();
+      });
+
+      // ============================================================
+      // COPIAR CÓDIGO (compatible con webview usando execCommand)
+      // ============================================================
+      function copyCouponCode() {
+        const text = couponCode.textContent.trim();
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          // Silencioso en caso de restricción del navegador
+        }
+
+        document.body.removeChild(tempInput);
+        copyBtn.textContent = "¡Copiado!";
+        copyBtn.classList.add("copied");
+        setTimeout(function () {
+          copyBtn.textContent = "Copiar código";
+          copyBtn.classList.remove("copied");
+        }, 2000);
+      }
+
+      // Eventos de botones
+      startBtn.addEventListener("click", startGame);
+      retryBtn.addEventListener("click", startGame);
+      copyBtn.addEventListener("click", copyCouponCode);
+
+      // Estado inicial
+      refreshStartScreen();
+    })();
+  </script>
+</body>
+</html>
